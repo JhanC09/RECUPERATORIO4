@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Lista Enlazada - Estructura de Datos</title>
+    <style>
+        :root {
+            --primary: #7c3aed; /* Púrpura UI principal */
+            --primary-light: #ede9fe;
+            --primary-dark: #6d28d9;
+            --accent: #a78bfa;
+            --success: #10b981;
+            --danger: #ef4444;
+            --background: #f5f3ff;
+            --card-bg: #ffffff;
+            --text: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--background);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Encabezado Estilo App Premium */
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(124, 58, 237, 0.2);
+            margin-bottom: 25px;
+        }
+
+        .app-header h1 { margin: 0; font-size: 26px; font-weight: 700; }
+        .app-header p { margin: 5px 0 0 0; opacity: 0.9; font-size: 14px; }
+
+        /* Layout Principal */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 25px;
+        }
+
+        /* Panel del Menú e Inputs */
+        .menu-panel {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .menu-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label { font-size: 12px; font-weight: 600; color: #4b5563; }
+        
+        input {
+            padding: 10px 14px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        /* Estilo especial para el campo de referencia */
+        .reference-field {
+            background-color: #faf5ff;
+            border: 2px dashed var(--accent);
+        }
+
+        .actions-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 11px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f9fafb;
+            color: #4b5563;
+            border: 1px solid #e5e7eb;
+        }
+
+        button:hover {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-color: var(--accent);
+            transform: translateX(4px);
+        }
+
+        button.btn-danger {
+            color: var(--danger);
+        }
+        button.btn-danger:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+        }
+
+        /* Canvas de Visualización */
+        .visualization-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .canvas-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        /* Elementos de la Lista */
+        .head-tag {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+            margin-right: 15px;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.2);
+            position: relative;
+        }
+
+        .list-container {
+            display: flex;
+            align-items: center;
+        }
+
+        .node-wrapper {
+            display: flex;
+            align-items: center;
+            animation: nodeSpawn 0.4s ease-out;
+        }
+
+        .node-card {
+            background: #ffffff;
+            border: 2px solid #ddd6fe;
+            border-radius: 14px;
+            width: 150px;
+            box-shadow: 0 4px 10px rgba(124, 58, 237, 0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .node-header {
+            background-color: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            border-bottom: 1px solid #ddd6fe;
+        }
+
+        .node-body {
+            padding: 12px;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .node-body div {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .node-footer {
+            background: #f9fafb;
+            border-top: 1px solid #f3f4f6;
+            padding: 6px;
+            font-size: 11px;
+            text-align: center;
+            font-weight: 600;
+            color: #6b7280;
+        }
+
+        /* Estados de Animación */
+        .node-card.scanning {
+            border-color: #3b82f6;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            transform: scale(1.05);
+            background: #eff6ff;
+        }
+
+        .node-card.target-found {
+            border-color: var(--success);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.5);
+            transform: scale(1.08);
+            background: #ecfdf5;
+        }
+
+        .node-card.link-changed {
+            border-color: #f59e0b;
+            animation: pulse 1s infinite alternate;
+        }
+
+        /* Flechas */
+        .arrow-link {
+            font-size: 22px;
+            color: var(--accent);
+            padding: 0 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .null-tag {
+            background: #6b7280;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        /* Terminal/Consola de Rastreo Inferior */
+        .terminal-card {
+            background: #1e1b4b;
+            color: #a78bfa;
+            border-radius: 16px;
+            padding: 18px 25px;
+            font-family: 'Courier New', Courier, monospace;
+            box-shadow: inset 0 2px 8px rgba(0,0,0,0.3);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .terminal-card .system-log {
+            color: #34d399;
+        }
+
+        .terminal-card .error-log {
+            color: #f87171;
+        }
+
+        /* Alertas de Lista Vacía */
+        .empty-message {
+            color: #9ca3af;
+            font-style: italic;
+            font-size: 14px;
+            margin-left: 10px;
+        }
+
+        /* Keyframes */
+        @keyframes nodeSpawn {
+            from { opacity: 0; transform: translateY(15px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        @keyframes pulse {
+            from { box-shadow: 0 0 4px #f59e0b; }
+            to { box-shadow: 0 0 14px #f59e0b; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="app-header">
+        <h1>SISTEMA LISTA ENLAZADA</h1>
+        <p>Simulador Visual de Estructura de Datos • Registro de Estudiantes</p>
+    </div>
+
+    <div class="main-layout">
+        <div class="menu-panel">
+            <div class="menu-title">Datos del Estudiante</div>
+            <div class="form-group">
+                <label>CI / Cédula:</label>
+                <input type="text" id="input-ci" placeholder="Ej: 1234567">
+            </div>
+            <div class="form-group">
+                <label>Nombre:</label>
+                <input type="text" id="input-nombre" placeholder="Ej: Juan">
+            </div>
+            <div class="form-group">
+                <label>Apellido:</label>
+                <input type="text" id="input-apellido" placeholder="Ej: Perez">
+            </div>
+
+            <div class="menu-title" style="margin-top: 5px;">Referencias externas</div>
+            <div class="form-group">
+                <label style="color: var(--primary-dark);">Insertar antes del CI (Solo Opción 3):</label>
+                <input type="text" id="input-ref-ci" class="reference-field" placeholder="Buscar CI destino...">
+            </div>
+
+            <div class="menu-title" style="margin-top: 10px;">Menú de Opciones</div>
+            <div class="actions-grid">
+                <button onclick="insertarInicio()">1. Insertar al inicio</button>
+                <button onclick="insertarFinal()">2. Insertar al final</button>
+                <button onclick="insertarAntesDe()">3. Insertar antes de un CI</button>
+                <button onclick="buscarEstudiante()">4. Buscar estudiante</button>
+                <button onclick="renderizarLista()">5. Mostrar lista</button>
+                <button class="btn-danger" onclick="limpiarLista()">6. Limpiar lista</button>
+            </div>
+        </div>
+
+        <div class="visualization-area">
+            <div class="canvas-card" id="canvas">
+                <div class="head-tag">HEAD ➔</div>
+                <div class="list-container" id="list-nodes-target">
+                    </div>
+                <div class="null-tag" id="null-target">NULL</div>
+            </div>
+
+            <div class="terminal-card">
+                <div style="color: #818cf8; font-weight: bold; margin-bottom: 5px;">> CONSOLA DE TRAZA & ALGORITMOS:</div>
+                <div id="terminal-content">Sistema listo para simulación. Seleccione una acción del menú.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Definición de las Clases Lógicas
+    class EstudianteNodo {
+        constructor(ci, nombre, apellido) {
+            this.ci = ci;
+            this.nombre = nombre;
+            this.apellido = apellido;
+            this.siguiente = null;
+        }
+    }
+
+    class ListaSencilla {
+        constructor() {
+            this.head = null;
+        }
+    }
+
+    const miLista = new ListaSencilla();
+
+    // Captura limpia de inputs
+    function obtenerDatosInput() {
+        return {
+            ci: document.getElementById('input-ci').value.trim(),
+            nombre: document.getElementById('input-nombre').value.trim(),
+            apellido: document.getElementById('input-apellido').value.trim()
+        };
+    }
+
+    function limpiarInputs() {
+        document.getElementById('input-ci').value = '';
+        document.getElementById('input-nombre').value = '';
+        document.getElementById('input-apellido').value = '';
+        document.getElementById('input-ref-ci').value = '';
+    }
+
+    function imprimirLog(mensaje, tipo = 'normal') {
+        const t = document.getElementById('terminal-content');
+        if (tipo === 'error') {
+            t.innerHTML = `<span class="error-log">${mensaje}</span>`;
+        } else if (tipo === 'success') {
+            t.innerHTML = `<span class="system-log">${mensaje}</span>`;
+        } else {
+            t.innerHTML = `<span>${mensaje}</span>`;
+        }
+    }
+
+    // Opcion 1: Insertar al Inicio (10 Puntos)
+    function insertarInicio() {
+        const { ci, nombre, apellido } = obtenerDatosInput();
+        if (!ci || !nombre || !apellido) { alert("Complete todos los campos de texto."); return; }
+
+        const nuevo = new EstudianteNodo(ci, nombre, apellido);
+        
+        let traza = `<b>PROCESO INSERTAR AL INICIO:</b><br>`;
+        traza += `1. Nuevo nodo creado: [${ci} - ${nombre}]<br>`;
+        
+        if (!miLista.head) {
+            traza += `2. Lista vacía. HEAD ahora apunta al nuevo nodo.`;
+            miLista.head = nuevo;
+        } else {
+            traza += `2. El nuevo nodo apunta al HEAD antiguo (que era: ${miLista.head.nombre})<br>`;
+            traza += `3. HEAD se desplaza y apunta al nuevo nodo.`;
+            nuevo.siguiente = miLista.head;
+            miLista.head = nuevo;
+        }
+
+        imprimirLog(traza, 'success');
+        limpiarInputs();
+        renderizarLista();
+    }
+
+    // Opcion 2: Insertar al Final (10 Puntos)
+    function insertarFinal() {
+        const { ci, nombre, apellido } = obtenerDatosInput();
+        if (!ci || !nombre || !apellido) { alert("Complete todos los campos de texto."); return; }
+
+        const nuevo = new EstudianteNodo(ci, nombre, apellido);
+        let traza = `<b>PROCESO INSERTAR AL FINAL:</b><br>1. Nuevo nodo creado para ${nombre}.<br>`;
+
+        if (!miLista.head) {
+            miLista.head = nuevo;
+            traza += `2. Lista vacía: HEAD toma el control del nodo directamente.`;
+            imprimirLog(traza, 'success');
+            limpiarInputs();
+            renderizarLista();
+            return;
+        }
+
+        traza += `2. Iniciando recorrido secuencial desde HEAD:<br>   HEAD`;
+        let temp = miLista.head;
+        while(temp.siguiente !== null) {
+            traza += ` ➔ ${temp.nombre}`;
+            temp = temp.siguiente;
+        }
+        traza += ` ➔ NULL (Último nodo detectado: ${temp.nombre})<br>`;
+        traza += `3. Enlace modificado: El puntero NEXT de ${temp.nombre} ahora apunta a ${nuevo.nombre} en vez de NULL.`;
+        
+        temp.siguiente = nuevo;
+        
+        imprimirLog(traza, 'success');
+        limpiarInputs();
+        renderizarLista();
+    }
+
+    // Opcion 3: Insertar Antes de un CI (10 Puntos)
+    function insertarAntesDe() {
+        if (!miLista.head) {
+            imprimirLog("VALIDACIÓN: Referencia no encontrada (La lista está completamente vacía).", "error");
+            return;
+        }
+
+        const targetCI = document.getElementById('input-ref-ci').value.trim();
+        if (!targetCI) {
+            alert("Por favor, ingrese el 'CI antes del cual' desea realizar la inserción en el recuadro con líneas segmentadas.");
+            return;
+        }
+
+        const { ci, nombre, apellido } = obtenerDatosInput();
+        if (!ci || !nombre || !apellido) { alert("Complete los campos superiores para construir el nuevo nodo."); return; }
+
+        let traza = `<b>PROCESO INSERTAR ANTES DE CI [${targetCI}]:</b><br>`;
+
+        // Caso 1: Si es antes del HEAD
+        if (
